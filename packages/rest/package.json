@@ -1,0 +1,26 @@
+{
+  "name": "rest",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "private": true,
+  "author": "",
+  "license": "ISC",
+  "exports": {
+    "./users": "./src/api/users/index.ts",
+    "./posts": "./src/api/posts/index.ts"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "dependencies": {
+    "@tanstack/react-query": "^5.100.9",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "database": "workspace:*"
+  },
+  "devDependencies": {
+    "@turbo/gen": "^2.9.12",
+    "@types/pluralize": "^0.0.33",
+    "typescript": "~6.0.3",
+    "pluralize": "^8.0.0"
+  }
+}

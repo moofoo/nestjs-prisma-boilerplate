@@ -1,0 +1,62 @@
+volumes:
+  nestjs_prisma_db_data:
+
+networks:
+  nestjs_prisma_network:
+
+x-defaults: &defaults
+  init: true
+  tty: true
+  restart: on-failure:2
+  networks:
+    - nestjs_prisma_network
+
+services:
+  db:
+    <<: *defaults
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_PORT: 5437
+      PGPORT: 5437 # for psql
+    ports:
+      - "5437:5437"
+    volumes:
+      - nestjs_prisma_db_data:/var/lib/postgresql
+  backend:
+    <<: *defaults
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://postgres:postgres@db:5437/app_db?schema=public
+    ports:
+      - "3000:3000"
+    command: turbo run dev --filter=backend
+    build:
+      args:
+        APP: backend
+      context: .
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/backend
+          target: /usr/src/app/apps/backend
+          initial_sync: true
+
+        - action: sync
+          path: ./packages/database/prisma
+          target: /usr/src/app/packages/database/prisma
+          initial_sync: true
+
+        - action: restart
+          path: ./packages/database/generated
+
+        - action: rebuild
+          path: ./apps/backend/package.json
+
+        - action: rebuild
+          path: ./packages/database/package.json
+    depends_on:
+      - db
+ 

@@ -1,0 +1,44 @@
+import type { Prisma, {{ model }} } from "database";
+
+export const fetch{{ pluralize model }} = (data?: Prisma.{{ model }}FindManyArgs): Promise<{{ model }}[]> =>
+  fetch("http://localhost:3000/{{ lowerCase (pluralize model) }}", {
+    method: "GET",
+    body: data ? JSON.stringify(data) : undefined,
+    headers: {
+      "Content-Type": "application/json",
+    },
+  }).then((response) => response.json());
+
+export const fetch{{ model }} = (id: {{ model }}["id"]): Promise<{{ model }}> =>
+  fetch(`http://localhost:3000/{{ lowerCase (pluralize model) }}/${id}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  }).then((response) => response.json());
+
+export const create{{ model }} = (data: Prisma.{{ model }}CreateInput): Promise<{{ model }}> =>
+  fetch("http://localhost:3000/{{ lowerCase (pluralize model) }}", {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  }).then((response) => response.json());
+
+export const update{{ model }} = (data: Prisma.{{ model }}UpdateArgs): Promise<{{ model }}> =>
+  fetch("http://localhost:3000/{{ lowerCase (pluralize model) }}", {
+    method: "PATCH",
+    body: JSON.stringify(data),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  }).then((response) => response.json());
+
+export const delete{{ model }} = (id: {{ model }}["id"]): Promise<{{ model }}> =>
+  fetch(`http://localhost:3000/{{ lowerCase (pluralize model) }}/${id}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+  }).then((response) => response.json());

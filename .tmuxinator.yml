@@ -1,0 +1,32 @@
+# ./.tmuxinator.yml
+
+name: turbo-plop-tutorial
+root: ./
+
+on_project_exit: docker compose stop
+
+windows:
+  - logs:
+      panes:
+        - backend:
+            - bash scripts/wait.sh backend
+            - clear && docker compose logs --no-log-prefix -f backend 2>&1 | grep "backend:"
+        - prisma:
+            - bash scripts/wait.sh backend
+            - clear && docker compose logs --no-log-prefix -f backend 2>&1 | grep "database:"
+        - home: clear
+
+  - shell:
+      panes:
+        - backend:
+            - bash scripts/wait.sh backend
+            - clear && docker compose exec -w /usr/src/app/apps/backend backend bash
+        - psql:
+            - bash scripts/wait.sh db
+            - clear && docker compose exec db psql -U postgres -d app_db
+
+  - watch:
+      layout: main-vertical
+      panes:
+        - watch:
+            - docker compose up --watch

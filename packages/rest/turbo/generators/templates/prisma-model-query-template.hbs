@@ -1,0 +1,41 @@
+import type { Prisma, {{ model }} } from "database";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import {
+  fetch{{ model }},
+  fetch{{ pluralize model }},
+  create{{ model }},
+  update{{ model }},
+  delete{{ model }},
+} from "./requests";
+
+export const use{{ pluralize model }} = (data?: Prisma.{{ model }}FindManyArgs) => {
+  return useQuery({
+    queryKey: ["{{ lowerCase (pluralize model) }}", data],
+    queryFn: () => fetch{{ pluralize model }}(data),
+  });
+};
+
+export const use{{ model }} = (id: {{ model }}["id"]) => {
+  return useQuery({
+    queryKey: ["{{ lowerCase (pluralize model) }}", id],
+    queryFn: () => fetch{{ model }}(id),
+  });
+};
+
+export const useCreate{{ model }} = () => {
+  return useMutation({
+    mutationFn: create{{ model }},
+  });
+};
+
+export const useUpdate{{ model }} = () => {
+  return useMutation({
+    mutationFn: update{{ model }},
+  });
+};
+
+export const useDelete{{ model }} = () => {
+  return useMutation({
+    mutationFn: delete{{ model }},
+  });
+};
